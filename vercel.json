@@ -2,7 +2,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/index.js": {
-      "includeFiles": "{index.html,SentinelBridge.lua,SentinelClient.lua,legal/**}",
+      "includeFiles": "{index.html,landing.html,docs.html,SentinelBridge.lua,SentinelClient.lua,legal/**}",
       "maxDuration": 15
     }
   },
