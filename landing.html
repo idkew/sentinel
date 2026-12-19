@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentinel: moderation for your Roblox game</title>
+<meta name="description" content="Bans, kicks, mutes, reports, appeals, 3D replays and staff tools for small and medium Roblox games. Set up in about 5 minutes. Free during alpha.">
+<meta property="og:title" content="Sentinel: moderation for your Roblox game">
+<meta property="og:description" content="Run your game's moderation from one website. Set up in about 5 minutes. Free during alpha.">
+<meta property="og:image" content="/logo-512.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  // Old invite, join and sign-in links put the page in the #hash, which the server never sees. Send those to the panel.
+  if (location.hash && location.hash.length > 1) location.replace('/app' + location.hash);
+</script>
+<style>
+  :root { --ink:#0f1222; --ink2:#3c4257; --muted:#697386; --line:#e3e8ee; --bg:#fff; --soft:#f6f7fb; --ac:#635bff; --ac2:#5148e8; --acs:#efeeff; --ok:#0a7c2f; --red:#d92d20; --wa:#b54708; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+  nav { position:sticky; top:0; z-index:10; background:rgba(255,255,255,.85); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+  nav .wrap { display:flex; align-items:center; gap:28px; height:64px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:18px; text-decoration:none; }
+  .brand img { width:28px; height:28px; }
+  .tag { font-size:11px; font-weight:600; letter-spacing:.04em; color:var(--ac); background:var(--acs); padding:2px 8px; border-radius:99px; }
+  nav .links { display:flex; gap:22px; margin-left:auto; font-size:15px; color:var(--ink2); }
+  nav .links a { text-decoration:none; }
+  nav .links a:hover { color:var(--ink); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 20px; border-radius:10px; font-weight:600; font-size:15px; text-decoration:none; border:1px solid transparent; transition:background .15s, transform .15s; }
+  .btn.pri { background:var(--ac); color:#fff; }
+  .btn.pri:hover { background:var(--ac2); transform:translateY(-1px); }
+  .btn.sec { background:#fff; border-color:var(--line); color:var(--ink); }
+  .btn.sec:hover { background:var(--soft); }
+  .btn.sm { padding:8px 14px; font-size:14px; }
+
+  header.hero { padding:88px 0 72px; background:radial-gradient(1200px 500px at 70% -10%, #e9e7ff 0, transparent 60%), radial-gradient(800px 400px at 0% 0%, #f1f4ff 0, transparent 60%); }
+  .hero .wrap { display:grid; grid-template-columns:1.05fr 1fr; gap:56px; align-items:center; }
+  h1 { font-size:54px; line-height:1.07; letter-spacing:-.025em; margin:16px 0 18px; font-weight:800; }
+  h1 em { font-style:normal; color:var(--ac); }
+  .lead { font-size:19px; color:var(--ink2); max-width:540px; margin:0 0 28px; }
+  .cta { display:flex; gap:12px; flex-wrap:wrap; }
+  .fine { margin-top:14px; font-size:14px; color:var(--muted); }
+
+  /* Illustration of the panel, drawn in CSS */
+  .mock { background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:0 30px 60px -20px rgba(30,25,80,.25), 0 8px 20px -8px rgba(30,25,80,.12); overflow:hidden; }
+  .mock .bar { display:flex; gap:6px; padding:12px 14px; border-bottom:1px solid var(--line); background:var(--soft); }
+  .mock .bar i { width:10px; height:10px; border-radius:50%; background:#d5d9e0; }
+  .mock .body { padding:18px; }
+  .mock h4 { margin:0 0 12px; font-size:14px; color:var(--muted); font-weight:600; }
+  .row { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--line); font-size:14px; }
+  .row:first-of-type { border-top:0; }
+  .av { width:30px; height:30px; border-radius:50%; flex:none; }
+  .row b { font-weight:600; }
+  .row .who { flex:1; min-width:0; }
+  .row .who span { display:block; color:var(--muted); font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pill { font-size:12px; font-weight:600; padding:3px 9px; border-radius:99px; white-space:nowrap; }
+  .p-red { background:#fee4e2; color:var(--red); } .p-wa { background:#fef0c7; color:var(--wa); } .p-ok { background:#d7f7c2; color:var(--ok); } .p-ac { background:var(--acs); color:var(--ac); }
+  .toast { margin-top:14px; display:flex; gap:10px; align-items:center; background:#15172b; color:#fff; border-radius:14px; padding:12px 14px; font-size:13.5px; }
+  .toast .dot { width:26px; height:26px; border-radius:50%; background:rgba(255,145,0,.2); display:grid; place-items:center; color:#ffb020; font-weight:800; flex:none; }
+
+  section { padding:84px 0; }
+  section.alt { background:var(--soft); }
+  .eyebrow { color:var(--ac); font-weight:700; font-size:13px; letter-spacing:.08em; text-transform:uppercase; }
+  h2 { font-size:38px; line-height:1.15; letter-spacing:-.02em; margin:10px 0 14px; font-weight:800; }
+  .sub { color:var(--ink2); font-size:17px; max-width:640px; margin:0 0 40px; }
+  .grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:24px; }
+  .card .ic { width:40px; height:40px; border-radius:10px; background:var(--acs); color:var(--ac); display:grid; place-items:center; margin-bottom:14px; }
+  .card h3 { margin:0 0 6px; font-size:17px; }
+  .card p { margin:0; color:var(--ink2); font-size:15px; }
+  .steps { display:grid; grid-template-columns:repeat(4, 1fr); gap:18px; counter-reset:s; }
+  .step { position:relative; padding:24px; border-radius:14px; background:#fff; border:1px solid var(--line); }
+  .step::before { counter-increment:s; content:counter(s); display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--ac); color:#fff; font-weight:700; margin-bottom:14px; }
+  .step h3 { margin:0 0 6px; font-size:16px; }
+  .step p { margin:0; color:var(--ink2); font-size:14.5px; }
+  .price { display:grid; grid-template-columns:1fr 1fr; gap:18px; max-width:820px; }
+  .plan { background:#fff; border:1px solid var(--line); border-radius:16px; padding:28px; }
+  .plan.main { border:2px solid var(--ac); }
+  .plan h3 { margin:0; font-size:18px; }
+  .plan .amt { font-size:40px; font-weight:800; margin:10px 0 2px; letter-spacing:-.02em; }
+  .plan ul { padding:0; margin:18px 0 24px; list-style:none; }
+  .plan li { padding:6px 0 6px 26px; position:relative; color:var(--ink2); font-size:15px; }
+  .plan li::before { content:""; position:absolute; left:0; top:11px; width:14px; height:8px; border-left:2.5px solid var(--ok); border-bottom:2.5px solid var(--ok); transform:rotate(-45deg); }
+  .faq { max-width:760px; }
+  details { border-bottom:1px solid var(--line); padding:18px 0; }
+  summary { cursor:pointer; font-weight:600; font-size:16.5px; list-style:none; display:flex; justify-content:space-between; gap:16px; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; color:var(--muted); font-size:22px; line-height:1; }
+  details[open] summary::after { content:"\2212"; }
+  details p { color:var(--ink2); margin:10px 0 0; }
+  .final { text-align:center; }
+  .final .sub { margin:0 auto 28px; }
+  footer { border-top:1px solid var(--line); padding:32px 0; font-size:14px; color:var(--muted); }
+  footer .wrap { display:flex; gap:20px; flex-wrap:wrap; align-items:center; }
+  footer .links { margin-left:auto; display:flex; gap:18px; flex-wrap:wrap; }
+  footer a { text-decoration:none; } footer a:hover { color:var(--ink); }
+
+  @media (max-width: 900px) {
+    .hero .wrap { grid-template-columns:1fr; }
+    h1 { font-size:40px; }
+    .grid, .steps { grid-template-columns:1fr 1fr; }
+    nav .links a.hide-m { display:none; }
+  }
+  @media (max-width: 600px) {
+    .grid, .steps, .price { grid-template-columns:1fr; }
+    h2 { font-size:30px; }
+    header.hero { padding:56px 0; }
+    nav .links { gap:14px; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/logo.svg" alt="">Sentinel <span class="tag">ALPHA</span></a>
+    <div class="links">
+      <a class="hide-m" href="#features">Features</a>
+      <a class="hide-m" href="#setup">Setup</a>
+      <a class="hide-m" href="#pricing">Pricing</a>
+      <a href="/docs">Docs</a>
+    </div>
+    <a class="btn pri sm" href="/app">Sign in</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">For small and medium Roblox games</span>
+      <h1>Moderate your Roblox game from <em>one place</em>.</h1>
+      <p class="lead">Ban, kick, mute and warn players, handle reports and appeals, and watch 3D replays of what happened. Your whole staff team, in one website. Set up in about 5 minutes.</p>
+      <div class="cta">
+        <a class="btn pri" href="/app">Get started free</a>
+        <a class="btn sec" href="#setup">See how it works</a>
+      </div>
+      <p class="fine">Free during alpha. Sign in with Roblox or Google.</p>
+    </div>
+    <div class="mock" aria-label="Illustration of the Sentinel panel">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="body">
+        <h4>Logbook</h4>
+        <div class="row"><div class="av" style="background:#ffd8a8"></div><div class="who"><b>Ban</b> · xX_Speedy_Xx<span>Exploiting: flying, caught by exploit flags</span></div><span class="pill p-red">Permanent</span></div>
+        <div class="row"><div class="av" style="background:#c3fae8"></div><div class="who"><b>Mute</b> · noobmaster_21<span>Spamming chat in server 4f2a</span></div><span class="pill p-wa">Ends in 28m</span></div>
+        <div class="row"><div class="av" style="background:#d0bfff"></div><div class="who"><b>Warning</b> · BuilderKat<span>Seen and acknowledged in game</span></div><span class="pill p-ac">Active</span></div>
+        <div class="row"><div class="av" style="background:#b2f2bb"></div><div class="who"><b>Appeal</b> · Rexy2011<span>Accepted, ban lifted on Roblox</span></div><span class="pill p-ok">Resolved</span></div>
+        <div class="toast"><span class="dot">!</span><span><b>Warning from staff.</b> Please keep chat friendly. Next time is a mute.</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <div class="eyebrow">Features</div>
+    <h2>Everything your mod team needs</h2>
+    <p class="sub">Sentinel uses Roblox's own ban system, so bans stick across your whole experience. Every action is logged with who did it and why.</p>
+    <div class="grid">
+      <div class="card"><div class="ic">&#9878;</div><h3>Real moderation</h3><p>Ban, suspend, kick, mute and warn from the website. Timed punishments end on their own, and players see a clean in-game notice.</p></div>
+      <div class="card"><div class="ic">&#9873;</div><h3>Reports and appeals</h3><p>Players report from an in-game button, with the chat around it attached. Banned players can appeal from a web page or the Sentinel appeal game.</p></div>
+      <div class="card"><div class="ic">&#9654;</div><h3>3D replays</h3><p>See exactly what happened: the real map, avatars, chat and kills, recorded only when something happens. Pin notes and share a link.</p></div>
+      <div class="card"><div class="ic">&#9888;</div><h3>Auto-mod and exploit flags</h3><p>Flag swearing, slurs, links and spam in chat, and catch speed and fly hacks. Your staff decide, nothing happens to players by itself.</p></div>
+      <div class="card"><div class="ic">&#128274;</div><h3>AuthLock and raid lockdown</h3><p>Lock admin rooms to the right ranks with one tag in Studio. Keep brand-new accounts out when a raid starts.</p></div>
+      <div class="card"><div class="ic">&#128101;</div><h3>Staff tools</h3><p>Ranks and permissions, an in-game staff bar, team chat, shifts, staff performance and a Discord bot to moderate from Discord.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="setup" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">Setup</div>
+    <h2>Up and running in about 5 minutes</h2>
+    <p class="sub">No coding. You download two scripts with your game's key already filled in and drop them into Studio.</p>
+    <div class="steps">
+      <div class="step"><h3>Sign in</h3><p>Sign in with Roblox or Google and create a workspace for your game.</p></div>
+      <div class="step"><h3>Add the scripts</h3><p>Download the game script and player script from Settings, Game, and put them in Studio.</p></div>
+      <div class="step"><h3>Turn on HTTP</h3><p>In Game Settings, Security, turn on Allow HTTP Requests, then publish.</p></div>
+      <div class="step"><h3>Invite your team</h3><p>Send your moderators an invite link and pick their rank.</p></div>
+    </div>
+    <p style="margin-top:28px"><a class="btn sec" href="/docs">Read the setup guide</a></p>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="eyebrow">Pricing</div>
+    <h2>Free while Sentinel is in alpha</h2>
+    <p class="sub">Every feature is free for now. If paid plans come later, there will always be a free plan for small games.</p>
+    <div class="price">
+      <div class="plan main">
+        <h3>Alpha</h3>
+        <div class="amt">$0</div>
+        <div style="color:var(--muted)">for now</div>
+        <ul>
+          <li>Every feature included</li>
+          <li>Up to 3 games per account</li>
+          <li>Up to 50 staff per game</li>
+          <li>Nightly backups</li>
+        </ul>
+        <a class="btn pri" href="/app" style="width:100%">Get started free</a>
+      </div>
+      <div class="plan">
+        <h3>Bigger games</h3>
+        <div class="amt" style="font-size:28px;margin-top:18px">Let's talk</div>
+        <div style="color:var(--muted)">Running a large community?</div>
+        <ul>
+          <li>Help moving from another panel</li>
+          <li>Early access to new features</li>
+          <li>A say in what gets built next</li>
+        </ul>
+        <a class="btn sec" href="/app" style="width:100%">Sign in and send feedback</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="eyebrow">Questions</div>
+    <h2>Good to know</h2>
+    <div class="faq">
+      <details><summary>Does it work with Roblox's ban system?</summary><p>Yes. Bans and suspensions use Roblox's own ban API, so they apply to every server and place in your experience. With a Roblox Open Cloud key saved, bans and unbans reach Roblox even when no server is running.</p></details>
+      <details><summary>Will it slow down my game?</summary><p>The game script checks in with Sentinel every few seconds and keeps replays in memory only until something happens. Most games won't notice it.</p></details>
+      <details><summary>What do I need?</summary><p>A Roblox game you own or manage, Allow HTTP Requests turned on, and TextChatService (the default for new places).</p></details>
+      <details><summary>Is my game key safe?</summary><p>The key lives only in the server script, which players can't see. If it ever leaks, make a new one in Settings, Game.</p></details>
+      <details><summary>Is Sentinel made by Roblox?</summary><p>No. Sentinel is an independent tool and is not affiliated with or endorsed by Roblox Corporation.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Give your mod team a real home</h2>
+    <p class="sub">Free during alpha, and set up in about 5 minutes.</p>
+    <a class="btn pri" href="/app">Get started free</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Sentinel. Not affiliated with Roblox Corporation.</span>
+    <div class="links">
+      <a href="/docs">Docs</a>
+      <a href="/status">Status</a>
+      <a href="/legal/terms">Terms</a>
+      <a href="/legal/privacy">Privacy</a>
+      <a href="/legal/cookies">Cookies</a>
+      <a href="/legal/acceptable-use">Acceptable use</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

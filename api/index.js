@@ -2399,7 +2399,11 @@ async function route(req, res, url, p) {
       if (p.startsWith('/api/') || p.startsWith('/game/') || p === '/logout' || req.method !== 'GET') return send(res, 503, { error: MS.message || 'Sentinel is down for a short maintenance break. Please check back soon.', code: 'maintenance' });
       res.writeHead(503, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(MAINT_PAGE(MS.message));
     }
-    if (req.method === 'GET' && p === '/') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(fs.readFileSync(path.join(__dirname, '..', 'index.html'))); }
+    if (req.method === 'GET' && (p === '/' || p === '/app')) { // signed-out visitors to / see the landing page; /app is always the panel
+      const inApp = p === '/app' || sessionUid(req) || cookiesOf(req).mp;
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store', Vary: 'Cookie' }); return res.end(fs.readFileSync(path.join(__dirname, '..', inApp ? 'index.html' : 'landing.html')));
+    }
+    if (req.method === 'GET' && p === '/docs') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' }); return res.end(fs.readFileSync(path.join(__dirname, '..', 'docs.html'))); }
     if (req.method === 'GET' && p.startsWith('/legal/')) { const n = p.slice(7); if (!LEGAL[n]) return send(res, 404, { error: 'not found' }); res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(legalPage(n)); }
     if (req.method === 'GET' && /^\/appeal\/[a-f0-9]{12}$/.test(p)) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(APPEAL_PAGE); }
     if (req.method === 'GET' && /^\/report\/[a-f0-9]{12}$/.test(p)) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(REPORT_PAGE); }
